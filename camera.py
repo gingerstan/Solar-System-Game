@@ -7,7 +7,7 @@ from pygame import MOUSEWHEEL, SRCALPHA, event, Surface, Vector2
 import pygame as py
 from pygame.sprite import Group, Sprite
 from load_assets import assets
-from physics import Body
+# from rock import Rock
 
 
 class Camera(Group):
@@ -65,11 +65,12 @@ class Camera(Group):
 		for sprite in self.sprites():
 			offset_pos = sprite.get_rect() - self.offset + self.camera_offset
 
-			screen_x = int(3 * offset_pos.x) + 5000
-			screen_y = int(3 * offset_pos.y) + 5000
+			screen_x = int(3 * offset_pos[0]) + 5000
+			screen_y = int(3 * offset_pos[1]) + 5000
 
 			rect = py.transform.scale_by(sprite.image,scale)
-			self.camera_surf.blit(sprite.image,(screen_x-(sprite.image.get_width()/2),screen_y-(sprite.image.get_height()/2)))
+			self.camera_surf.blit(sprite.image,(screen_x-(sprite.image.get_width()/2),
+												screen_y-(sprite.image.get_height()/2)))
 
 			if not self.screen_moved:
 				sprite.trail.append((screen_x,screen_y))
@@ -80,7 +81,7 @@ class Camera(Group):
 				sprite.trail.pop(0)
 
 			if len(sprite.trail) > 1:
-				py.draw.lines(self.camera_surf,sprite.color,False,sprite.trail, 5)
+				py.draw.lines(self.camera_surf,sprite.color,False,sprite.trail, 3)
 
 		scaled_surf = py.transform.scale(self.camera_surf,(self.camera_surf_vector * self.zoom_scale))
 		scaled_rect = scaled_surf.get_rect(center=(self.half_width,self.half_height))
@@ -89,9 +90,4 @@ class Camera(Group):
 		self.screen_moved = False
 
 
-
-
-class MapLayer(str, Enum):
-	STARS_BG = "stars"
-	PLANETS_SUN = "system"
 
