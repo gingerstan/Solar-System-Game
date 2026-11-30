@@ -10,18 +10,19 @@ from camera import Camera
 from event_bus import bus
 from input_handler import InputHandler
 from game_states import GameStates as GS
-from load_assets import assets, screen
-from physics import bodies, Body
+from load_assets import assets
+from rock import Rock
+from ship import Ship
+from entity import Entity
 
 class Game:
 	g = None
 	def __init__(self):
 		Game.g = self
 		
-		self.screen = screen
+		self.screen = py.display.get_surface()
 		self.clock = py.time.Clock()
-		self.GS = None
-
+		self.state = None
 		self.IH = InputHandler()
 
 
@@ -32,34 +33,22 @@ class Game:
 			self.end_screen() # reset game object, show score
 
 	def game_loop(self):
-		self.GS = GS.IN_GAME
+		self.state = GS.IN_GAME
 
-		cam = Camera(self.screen,self.IH.keys)
-		cam.add(bodies)
+		cam = Camera(self.IH.keys)
+		cam.add(Entity.ALL_ENTS)
 
-		debug = 0
-		while self.GS is GS.IN_GAME:
+		while self.state is GS.IN_GAME:
 			self.screen.fill((0,0,0))
 			self.IH.get_keys()
-			mouse = self.IH.mouse_pos
 
-
-			# if self.IH.space_bar_click():
-			# 	Physics.increase_dt()
+			Entity.ALL_ENTS.update()
 
 			if self.IH.shift_click():
-				s = Body.set_scale(True)
-			else:
-				s = Body.set_scale(False)
+				Entity.save_all()
 
-			for body in bodies:
-				body.update_position(bodies)
-				# body.draw(self.screen)
-
-			cam.controls()
-			cam.draw(s)
-				
-			
+			cam.draw()
+						
 			self.IH.update()
 			py.display.update()
 			dt = self.clock.tick(FRAMERATE) / 1000
@@ -67,19 +56,10 @@ class Game:
 
 
 	def main_menu(self):	
-		self.GS = GS.START_MENU
+		self.state = GS.START_MENU
 
 	def end_screen(self):
 		pass
-
-	def make_circle_surf(diameter,color):
-		r = py.surface.Surface((diameter,diameter))
-		py.draw.circle(r,color,(diameter/2,diameter/2),diameter/2)
-		return r
-
-
-
-
 
 
 
